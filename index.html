@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine for Nepenthe</title>
+
+  <style>
+    :root{
+      --card:#ffffffcc;
+      --text:#1f2937;
+      --yes:#22c55e;
+      --no:#ef4444;
+    }
+
+    *{ box-sizing:border-box; }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      overflow:hidden;
+    }
+
+    /* ===== Animated background videos ===== */
+    .bgvid{
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+    }
+
+    /* Soft overlay so the card stays readable */
+    .bgOverlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 210, 230, 0.35);
+      z-index: -1;
+    }
+
+    .hidden{ display:none; }
+
+    /* ===== Card ===== */
+    .card{
+      width:min(620px, 92vw);
+      background:var(--card);
+      border:1px solid #ffffff70;
+      backdrop-filter: blur(10px);
+      border-radius:22px;
+      padding:26px 20px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.18);
+      text-align:center;
+      position:relative;
+    }
+
+    .cat{
+      font-size:56px;
+      margin-bottom:8px;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.12));
+    }
+
+    h1{
+      margin:10px 0 12px;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing:.2px;
+    }
+
+    p{
+      margin:10px auto 18px;
+      font-size: clamp(15px, 2.2vw, 18px);
+      line-height:1.55;
+      max-width: 54ch;
+    }
+
+    /* ===== Buttons (perfectly centered) ===== */
+    .btnRow{
+      position:relative;
+      display:flex;
+      gap:14px;
+      justify-content:center;
+      align-items:center;
+      height:70px;
+      margin-top:10px;
+    }
+
+    button{
+      border:none;
+      padding:14px 22px;
+      border-radius:999px;
+      font-size:18px;
+      font-weight:800;
+      cursor:pointer;
+      transition: transform .08s ease, filter .15s ease;
+      box-shadow: 0 10px 18px rgba(0,0,0,.15);
+      user-select:none;
+    }
+    button:active{ transform: scale(.98); }
+
+    #yesBtn{ background: var(--yes); color:white; }
+    #yesBtn:hover{ filter: brightness(1.05); }
+
+    #noBtn{
+      background: var(--no);
+      color:white;
+      position:relative;  /* starts centered */
+      touch-action:none;
+    }
+
+    /* ===== Photo on page 2 ===== */
+    .photoWrap{
+      margin: 14px auto 14px;
+      width: min(520px, 92%);
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid #ffffff90;
+      background:#ffffff80;
+      box-shadow: 0 14px 28px rgba(0,0,0,.14);
+    }
+    .photo{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+
+    .note{
+      font-size:14px;
+      opacity:.9;
+      margin-top:14px;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Background videos -->
+  <video id="bgCats" class="bgvid" autoplay muted loop playsinline>
+    <source src="cat3.mp4" type="video/mp4">
+  </video>
+
+  <video id="bgVal" class="bgvid hidden" autoplay muted loop playsinline>
+    <source src="val1.mp4" type="video/mp4">
+  </video>
+
+  <div class="bgOverlay"></div>
+
+  <!-- Screen 1 -->
+  <div class="card" id="screen1">
+    <div class="cat">🐱💘</div>
+    <h1>Will you be my Valentine, Nepenthe?</h1>
+
+    <div class="btnRow" id="btnRow">
+      <button id="yesBtn">Yes 💖</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <!-- Screen 2 -->
+  <div class="card hidden" id="screen2">
+    <div class="cat">💖</div>
+    <h1>YAYYYYY!!</h1>
+
+    <div class="photoWrap">
+      <!-- Change us.jpeg if your photo name/extension differs -->
+      <img class="photo" src="us.jpeg" alt="Us ❤️" />
+    </div>
+
+    <!-- EDIT THIS TEXT ONLY -->
+    <p id="loveText">
+      Nepenthe, happy Valentine’s Day 💖<br><br>
+      Meeting you was the best thing that happened and could ever happen to me
+      in my entire life! You are the sweetest, cutest, and the most beautiful
+      and loving girl I have ever laid eyes on!<br><br>
+      I Love You from the bottom of my heart and I hope we can make many more amazing memories together in the future!
+    </p>
+
+    <div class="note">❤️</div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const btnRow = document.getElementById("btnRow");
+    const screen1 = document.getElementById("screen1");
+    const screen2 = document.getElementById("screen2");
+
+    function moveNoButton(){
+      // On first dodge, convert to absolute but keep its current position
+      const computed = window.getComputedStyle(noBtn).position;
+      if (computed !== "absolute") {
+        const rowRect = btnRow.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "absolute";
+        noBtn.style.left = (btnRect.left - rowRect.left) + "px";
+        noBtn.style.top  = (btnRect.top  - rowRect.top)  + "px";
+      }
+
+      const rect = btnRow.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+      const pad = 6;
+
+      const maxX = rect.width - btnRect.width - pad;
+      const maxY = rect.height - btnRect.height - pad;
+
+      const x = pad + Math.random() * Math.max(0, maxX);
+      const y = pad + Math.random() * Math.max(0, maxY);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    // Desktop dodge
+    noBtn.addEventListener("mouseenter", moveNoButton);
+
+    // Mobile dodge
+    noBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, {passive:false});
+
+    // If clicked somehow, still dodge
+    noBtn.addEventListener("click", moveNoButton);
+
+    yesBtn.addEventListener("click", () => {
+      // Switch background videos
+      document.getElementById("bgCats").classList.add("hidden");
+      document.getElementById("bgVal").classList.remove("hidden");
+
+      screen1.classList.add("hidden");
+      screen2.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>
